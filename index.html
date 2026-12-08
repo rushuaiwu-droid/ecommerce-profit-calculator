@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123934">
+<meta name="description" content="按订单测算电商贡献利润，包含退货、推广、增值税、关税和企业所得税。">
+<title>电商毛利计算器</title>
+<style>
+  :root{color-scheme:light;--bg:#eff3f0;--paper:#fff;--ink:#172d28;--muted:#52645e;--line:#dbe5df;--green:#225b49;--forest:#123934;--mint:#b5eac9;--danger:#9a321f;--r:20px}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5}
+  button,input,select{font:inherit}
+  button,summary,select{cursor:pointer}
+  :focus-visible{outline:3px solid #247759;outline-offset:3px}
+  .shell{width:min(100% - 40px,1090px);margin-inline:auto}
+  header{background:#f9fbf9;border-bottom:1px solid var(--line)}
+  .header-inner{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .identity{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:var(--forest);color:var(--mint)}
+  .logo svg{width:23px;height:23px}
+  h1,h2,h3,p{margin:0}
+  h1{font-size:1.25rem;letter-spacing:-.025em}
+  .reset{min-height:42px;padding:6px 13px;border:1px solid #cddbd2;border-radius:10px;background:var(--paper);color:var(--green);font-weight:650;font-size:.875rem;white-space:nowrap}
+  .reset:hover{background:#eaf3ed}
+  main{padding-block:26px 42px}
+  .hero{margin:0 0 20px;padding:26px 30px 24px;border-radius:24px;background:radial-gradient(ellipse at 100% 0%,#247259 0%,transparent 65%),var(--forest);color:#fff;box-shadow:0 12px 26px #1f504723}
+  .hero h2{font-size:.9rem;color:#d8ebe2;font-weight:600}
+  .score{font-variant-numeric:tabular-nums;font-size:clamp(2.6rem,7vw,4.3rem);font-weight:720;letter-spacing:-.065em;line-height:1.08;margin:5px 0 18px;color:var(--mint);overflow-wrap:anywhere}
+  .score.loss{color:#ffd0be}
+  .hero-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #d6f2df38;padding-top:15px;gap:12px 18px}
+  .hero-details div{min-width:0}
+  .hero-details span{display:block;color:#d8ebe2;font-size:.875rem}
+  .hero-details output{display:block;margin-top:3px;font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:650;overflow-wrap:anywhere}
+  .work{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+  .stack{display:grid;gap:12px;min-width:0}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+  .card h2{font-size:1.06rem;letter-spacing:-.02em}
+  .card-body{padding:19px 20px 21px}
+  .card-body h2{margin-bottom:13px}
+  .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+  label{display:flex;flex-direction:column;gap:5px;font-size:.885rem;font-weight:620;min-width:0}
+  label small{color:var(--muted);font-size:.8125rem;font-weight:400;line-height:1.4}
+  .control{position:relative;display:block;min-width:0}
+  input,select{width:100%;min-height:47px;padding:8px 11px;border:1px solid #c9d8cf;border-radius:10px;background:#f7faf8;color:var(--ink);font-size:1rem;font-weight:620;font-variant-numeric:tabular-nums}
+  input:hover,select:hover{border-color:#9bbbaa}
+  input[type=number]{appearance:textfield;-moz-appearance:textfield}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input[aria-invalid=true]{border-color:var(--danger);background:#fff7f4}
+  label:has(.suffix) input{padding-right:29px}
+  .suffix{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:.85rem}
+  select{appearance:none;padding-right:27px}
+  .select::after{content:"";position:absolute;right:12px;top:46%;width:7px;height:7px;border:solid var(--green);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
+  .error{padding:12px 15px;border:1px solid #efc5bb;border-radius:12px;background:#fff5f2;color:var(--danger);font-size:.9rem}
+  summary{display:flex;align-items:center;justify-content:space-between;min-height:55px;padding:12px 19px;gap:12px;list-style:none;font-weight:690;border-radius:var(--r)}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";width:8px;height:8px;margin-right:2px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s;flex:none}
+  details[open]>summary::after{transform:rotate(225deg)}
+  details .card-body{padding-top:3px}
+  .section-note,.note{color:var(--muted);font-size:.875rem;line-height:1.55}
+  .section-note{margin-bottom:13px}
+  .note{margin-top:12px}
+  .ledger{margin:0}
+  .ledger div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid #e8eeea;font-size:.875rem}
+  .ledger div:last-child{border:0;padding-bottom:0}
+  .ledger dt{color:var(--muted)}
+  .ledger dd{margin:0;text-align:right;font-weight:640;font-variant-numeric:tabular-nums;max-width:15ch;overflow-wrap:anywhere}
+  .ledger .total dt,.ledger .total dd{color:var(--ink);font-weight:720}
+  .storage-message{margin-top:14px;min-height:1.4em;color:var(--muted);font-size:.8125rem;text-align:center}
+  .quick-result{display:none}
+  [hidden]{display:none!important}
+  @media(max-width:730px){
+    .shell{width:calc(100% - 28px)}
+    .header-inner{min-height:65px}
+    h1{font-size:1.1rem}
+    .logo{width:35px;height:35px;border-radius:9px}
+    .logo svg{width:21px;height:21px}
+    .identity{gap:8px}
+    main{padding:15px 0 94px}
+    .hero{border-radius:19px;padding:20px 17px 17px;margin-bottom:14px}
+    .hero-details{gap:9px}
+    .hero-details output{font-size:1.08rem}
+    .work{grid-template-columns:1fr;gap:12px}
+    .card-body{padding-inline:15px}
+    summary{padding-inline:15px}
+    .quick-result{position:fixed;z-index:2;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:9px;background:var(--forest);color:#fff;padding:9px max(14px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));font-size:.875rem;box-shadow:0 -4px 18px #17393426}
+    .quick-result output{flex:none;font-size:1.125rem;font-weight:720;font-variant-numeric:tabular-nums;color:var(--mint)}
+    .quick-result.loss output{color:#ffd0be}
+  }
+  @media(max-width:365px){.shell{width:calc(100% - 20px)}.hero-details span{font-size:.8rem}.fields{gap:12px 8px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="shell header-inner">
+    <div class="identity">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5h15m-14-4.2 4.2-4.4 3.4 2.2 5.4-6m-3.5 0h3.5v3.5"/></svg></span>
+      <h1>电商毛利计算器</h1>
+    </div>
+    <button class="reset" type="button" id="reset">恢复示例</button>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" aria-labelledby="hero-title" aria-live="polite">
+    <h2 id="hero-title">每单所得税后贡献利润</h2>
+    <div class="score" id="hero-score"><output data-result="afterPerOrder">—</output></div>
+    <div class="hero-details">
+      <div><span>税后利润率</span><output data-result="margin">—</output></div>
+      <div><span>整批税后利润</span><output data-result="afterTax">—</output></div>
+      <div><span>每单税前利润</span><output data-result="beforePerOrder">—</output></div>
+    </div>
+  </section>
+  <noscript><p class="error">请在支持 JavaScript 的浏览器中打开，启用后即可计算。</p></noscript>
+  <div class="work">
+    <form class="stack" id="calculator" novalidate>
+      <section class="card card-body" aria-labelledby="basic-title">
+        <h2 id="basic-title">订单与成本</h2>
+        <div class="fields" id="basic-fields"></div>
+      </section>
+      <details class="card">
+        <summary>物流、平台与推广</summary>
+        <div class="card-body"><div class="fields" id="operations-fields"></div></div>
+      </details>
+      <details class="card" id="tax-panel">
+        <summary>增值税、关税与企业所得税</summary>
+        <div class="card-body">
+          <p class="section-note">演示税率均为 0%，按实际税率和抵扣额填写。</p>
+          <div class="fields" id="tax-fields"></div>
+          <p class="note">企业所得税按本商品贡献利润估算，申报按企业纳税年度核算。</p>
+        </div>
+      </details>
+      <p class="error" id="error" role="alert" hidden></p>
+    </form>
+    <aside class="stack" aria-label="计算明细">
+      <section class="card card-body" aria-labelledby="totals-title">
+        <h2 id="totals-title">整批利润明细</h2>
+        <dl class="ledger" id="main-ledger"></dl>
+      </section>
+      <details class="card">
+        <summary>订单、广告与税费明细</summary>
+        <div class="card-body"><dl class="ledger" id="tax-ledger"></dl></div>
+      </details>
+      <p class="section-note">按已发货的付款订单计算，每单一件。退货全额退款，商品翻新后可再售，平台扣点全额退回。金额请使用同一币种。</p>
+    </aside>
+  </div>
+  <p class="storage-message" id="storage-message" role="status"></p>
+</main>
+<div class="quick-result" id="quick-result" hidden><span>每单税后贡献利润</span><output data-result="afterPerOrder">—</output></div>
+<script>
+'use strict';
+
+// Synthetic demo inputs for the public calculator.
+const example = Object.freeze({
+  orders:50, price:129, priceBasis:'gross', returns:8, purchase:58, inbound:4,
+  outbound:8, insurance:1.2, commission:6, commissionBasis:'gross', refurbishment:15,
+  cpc:1.5, conversion:5, paidShare:40, vat:0, domesticCredit:0, customsValue:0,
+  duty:0, excise:0, importVat:0, importCredit:0, importBasis:'kept', surcharge:0,
+  otherTax:0, incomeTax:0, incomeAdjustment:0
+});
+
+function calculate(i){
+  const rate = (key) => i[key] / 100;
+  const returned = i.orders * rate('returns');
+  const kept = i.orders - returned;
+  const booked = i.orders * i.price;
+  const refunded = returned * i.price;
+  const grossSales = (booked - refunded) * (i.priceBasis === 'gross' ? 1 : 1 + rate('vat'));
+  const salesVat = grossSales * rate('vat') / (1 + rate('vat'));
+  const netSales = grossSales - salesVat;
+  const products = kept * (i.purchase + i.inbound);
+  const shipping = i.orders * (i.outbound + i.insurance);
+  const commission = (i.commissionBasis === 'gross' ? grossSales : netSales) * rate('commission');
+  const refurbishment = returned * i.purchase * rate('refurbishment');
+  const paid = i.paidShare > 0 ? i.cpc / rate('conversion') : null;
+  const retainedPaid = paid !== null && i.returns < 100 ? paid / (1 - rate('returns')) : null;
+  const ads = i.orders * rate('paidShare') * (paid ?? 0);
+  const importUnits = i.importBasis === 'kept' ? kept : i.orders;
+  const customsBase = importUnits * i.customsValue;
+  const duty = customsBase * rate('duty');
+  const excise = importUnits * i.excise;
+  const importVat = (customsBase + duty + excise) * rate('importVat');
+  const importCredit = importVat * rate('importCredit');
+  const importCost = importVat - importCredit;
+  const domesticCredit = i.orders * i.domesticCredit;
+  const vatBalance = salesVat - importCredit - domesticCredit;
+  const vatDue = Math.max(0, vatBalance);
+  const unusedCredit = Math.max(0, -vatBalance);
+  const surcharge = vatDue * rate('surcharge');
+  const otherTax = i.orders * i.otherTax;
+  const beforeTax = netSales - products - shipping - commission - refurbishment - ads
+    - duty - excise - importCost + domesticCredit - surcharge - otherTax;
+  const incomeBase = Math.max(0, beforeTax + i.orders * i.incomeAdjustment);
+  const incomeTax = incomeBase * rate('incomeTax');
+  const afterTax = beforeTax - incomeTax;
+  return {returned,kept,booked,refunded,grossSales,salesVat,netSales,products,shipping,commission,
+    refurbishment,ads,paid,retainedPaid,duty,excise,importVat,importCredit,importCost,domesticCredit,
+    vatDue,unusedCredit,surcharge,otherTax,beforeTax,incomeBase,incomeTax,afterTax,
+    beforePerOrder:beforeTax/i.orders,afterPerOrder:afterTax/i.orders,
+    margin:netSales>0 ? afterTax/netSales : null};
+}
+
+const fieldGroups = {
+  basic: [
+    ['price','单件售价','positive'], ['purchase','采购成本／件','money'],
+    ['orders','下单量','count'], ['returns','退货率','rate'],
+    ['priceBasis','售价口径',{gross:'含税',net:'不含税'}]
+  ],
+  operations: [
+    ['inbound','头程／件','money'], ['outbound','尾程／单','money'],
+    ['insurance','运费险／单','money'], ['commission','平台扣点','rate'],
+    ['commissionBasis','平台扣点基数',{gross:'含税成交额',net:'不含税成交额'}],
+    ['refurbishment','翻新成本占采购成本','ratio'],
+    ['cpc','单次点击成本','money'], ['conversion','点击到付款转化率','rate'],
+    ['paidShare','推广订单占比','rate','占全部付款订单的比例']
+  ],
+  tax: [
+    ['vat','销售增值税率／征收率','rate'], ['domesticCredit','可抵扣进项税／单','money','填已含在经营成本中的抵扣额，进口另列'],
+    ['customsValue','进口计税价格／件','money'], ['duty','从价关税率','ratio','采购与物流中已含的同一税额需剔除'],
+    ['excise','进口消费税额／件','money'], ['importVat','进口增值税率','rate'],
+    ['importCredit','进口增值税可抵扣比例','rate'], ['importBasis','进口税费分摊依据',{kept:'按留存订单',shipped:'按发货订单'}],
+    ['surcharge','增值税附加率','rate'], ['otherTax','其他税费／单','money'],
+    ['incomeTax','企业所得税测算率','rate'], ['incomeAdjustment','所得税纳税调整额／单','signed','调增填正数，调减填负数']
+  ]
+};
+
+function issue(i){
+  for(const [key,label,type] of Object.values(fieldGroups).flat()){
+    const n = i[key];
+    if(typeof type === 'object'){
+      if(!Object.hasOwn(type,n)) return [key,`请选择${label}。`];
+      continue;
+    }
+    if(!Number.isFinite(n)) return [key,`请填写有效的${label}。`];
+    if(type === 'count' && (!Number.isSafeInteger(n) || n < 1)) return [key,'下单量须为正整数。'];
+    if(type === 'positive' && n <= 0) return [key,`${label}须大于 0。`];
+    if(type !== 'signed' && n < 0) return [key,`${label}须大于或等于 0。`];
+    if(type === 'rate' && n > 100) return [key,`${label}须介于 0% 和 100% 之间。`];
+  }
+  if(i.paidShare>0 && i.conversion===0) return ['conversion','有推广订单时，点击到付款转化率须大于 0。'];
+  if((i.duty>0 || i.importVat>0) && i.customsValue===0) return ['customsValue','有关税或进口增值税时，进口计税价格须大于 0。'];
+  return null;
+}
+
+const ledgers = {
+  'main-ledger':[
+    ['netSales','退款后不含税销售额'], ['products','采购与头程'], ['shipping','尾程与运费险'],
+    ['commission','平台扣点'], ['refurbishment','退货翻新'], ['ads','推广费'],
+    ['beforeTax','所得税前贡献利润',true], ['incomeTax','企业所得税估算'],
+    ['afterTax','所得税后贡献利润',true]
+  ],
+  'tax-ledger':[
+    ['kept','留存订单量'], ['returned','退货订单量'], ['booked','退款前成交额'], ['refunded','退款额'],
+    ['grossSales','退款后含税成交额'], ['paid','每笔推广付款订单获客成本'],
+    ['retainedPaid','每笔未退货推广订单获客成本'], ['salesVat','销售增值税'], ['duty','关税'],
+    ['excise','进口消费税'], ['importVat','进口增值税'], ['importCredit','可抵扣进口增值税'],
+    ['importCost','不可抵扣进口增值税'], ['domesticCredit','费用内含可抵扣进项税'],
+    ['vatDue','销售环节增值税估算'], ['unusedCredit','超出销项的可抵扣额'], ['surcharge','增值税附加'],
+    ['otherTax','其他税费'], ['incomeBase','所得税计税基数（估算）']
+  ]
+};
+
+function makeField([key,label,type,hint]){
+  const wrapper = document.createElement('label');
+  wrapper.htmlFor = key;
+  wrapper.append(label);
+  const control = document.createElement('span');
+  control.className = 'control';
+  const select = typeof type === 'object';
+  const field = document.createElement(select?'select':'input');
+  field.id = field.name = key;
+  if(select){
+    control.classList.add('select');
+    for(const [value,title] of Object.entries(type)) field.add(new Option(title,value));
+  }else{
+    field.type = 'number';
+    field.inputMode = type==='count'?'numeric':'decimal';
+    field.step = type==='count'?'1':'any';
+    if(type!=='signed') field.min = type==='count'?'1':'0';
+    if(type==='rate') field.max = '100';
+  }
+  control.append(field);
+  if(type==='rate' || type==='ratio'){
+    const suffix = document.createElement('span');
+    suffix.className = 'suffix';
+    suffix.setAttribute('aria-hidden','true');
+    suffix.textContent = '%';
+    field.setAttribute('aria-label',`${label}（百分比）`);
+    control.append(suffix);
+  }
+  wrapper.append(control);
+  if(hint){
+    const small = document.createElement('small');
+    small.id = `${key}-hint`;
+    small.textContent = hint;
+    field.setAttribute('aria-describedby',small.id);
+    wrapper.append(small);
+  }
+  return wrapper;
+}
+
+function mount(){
+  const form = document.querySelector('#calculator');
+  const error = document.querySelector('#error');
+  const message = document.querySelector('#storage-message');
+  const score = document.querySelector('#hero-score');
+  const quickResult = document.querySelector('#quick-result');
+  const storageKey = 'ecommerce-profit-calculator.v1';
+  const number = new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const count = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
+  const percent = new Intl.NumberFormat('zh-CN',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
+  let saved = null;
+  let storageAvailable = true;
+  try{saved = JSON.parse(localStorage.getItem(storageKey));}catch{storageAvailable=false;}
+  for(const [group,fields] of Object.entries(fieldGroups)){
+    document.getElementById(`${group}-fields`).append(...fields.map(makeField));
+  }
+  for(const [id,rows] of Object.entries(ledgers)){
+    const ledger = document.getElementById(id);
+    for(const [key,label,total] of rows){
+      const row = document.createElement('div');
+      const term = document.createElement('dt');
+      const value = document.createElement('dd');
+      term.textContent = label;
+      value.dataset.result = key;
+      value.textContent = '—';
+      if(total) row.className = 'total';
+      row.append(term,value);
+      ledger.append(row);
+    }
+  }
+  const fields = [...form.elements];
+  const results = document.querySelectorAll('[data-result]');
+  const setFields = (values) => {
+    for(const field of fields){
+      const local = values?.[field.name];
+      field.value = typeof local === 'string' || typeof local === 'number' ? local : example[field.name];
+    }
+  };
+  const pretty = (key,value) => {
+    if(value === null || !Number.isFinite(value)) return '—';
+    if(key==='margin') return percent.format(value);
+    if(key==='kept' || key==='returned') return count.format(value);
+    return number.format(Math.abs(value)<.005?0:value);
+  };
+  function update(persist){
+    const raw = Object.fromEntries(fields.map((field)=>[field.name,field.value]));
+    const inputs = Object.fromEntries(fields.map((field)=>[field.name,field.tagName==='SELECT'?field.value:field.valueAsNumber]));
+    let invalid = issue(inputs);
+    let result = invalid ? null : calculate(inputs);
+    if(result && Object.values(result).some((n)=>n!==null && !Number.isFinite(n))){
+      invalid = ['', '金额或数量超过可计算范围，请检查输入。'];
+      result = null;
+    }
+    for(const field of fields){
+      if(field.name===invalid?.[0]) field.setAttribute('aria-invalid','true');
+      else field.removeAttribute('aria-invalid');
+    }
+    for(const node of results) node.textContent = pretty(node.dataset.result,result?.[node.dataset.result]??null);
+    const loss = !!result && result.afterPerOrder<=-.005;
+    score.classList.toggle('loss',loss);
+    quickResult.classList.toggle('loss',loss);
+    if(!invalid) error.hidden = true;
+    else{
+      const invalidField = form.elements.namedItem(invalid[0]);
+      const card = invalidField?.closest('.card');
+      (card || form.lastElementChild).after(error);
+      error.textContent = invalid[1];
+      error.hidden = false;
+    }
+    if(persist && storageAvailable){
+      try{localStorage.setItem(storageKey,JSON.stringify(raw));}catch{storageAvailable=false;}
+    }
+    message.textContent = storageAvailable ? '输入保存在当前浏览器' : '当前浏览器无法保存输入';
+  }
+  form.addEventListener('input',()=>update(true));
+  form.addEventListener('submit',(event)=>event.preventDefault());
+  document.getElementById('reset').addEventListener('click',()=>{
+    setFields(example);
+    update(true);
+    window.scrollTo(0,0);
+  });
+  setFields(saved);
+  update(false);
+  if('IntersectionObserver' in window){
+    const observer = new IntersectionObserver(([entry])=>{
+      quickResult.hidden = entry.isIntersecting;
+    });
+    observer.observe(score);
+  }
+}
+
+if(typeof document!=='undefined') mount();
+</script>
+</body>
+</html>
