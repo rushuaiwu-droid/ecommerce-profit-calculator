@@ -1,396 +1,265 @@
 <!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#123934">
-<meta name="description" content="按订单测算电商贡献利润，包含退货、推广、增值税、关税和企业所得税。">
-<title>电商毛利计算器</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>PIXPI 电商利润计算器</title>
 <style>
-  :root{color-scheme:light;--bg:#eff3f0;--paper:#fff;--ink:#172d28;--muted:#52645e;--line:#dbe5df;--green:#225b49;--forest:#123934;--mint:#b5eac9;--danger:#9a321f;--r:20px}
-  *,*::before,*::after{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5}
-  button,input,select{font:inherit}
-  button,summary,select{cursor:pointer}
-  :focus-visible{outline:3px solid #247759;outline-offset:3px}
-  .shell{width:min(100% - 40px,1090px);margin-inline:auto}
-  header{background:#f9fbf9;border-bottom:1px solid var(--line)}
-  .header-inner{min-height:78px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-  .identity{display:flex;align-items:center;gap:12px;min-width:0}
-  .logo{display:grid;place-items:center;width:42px;height:42px;flex:none;border-radius:12px;background:var(--forest);color:var(--mint)}
-  .logo svg{width:23px;height:23px}
-  h1,h2,h3,p{margin:0}
-  h1{font-size:1.25rem;letter-spacing:-.025em}
-  .reset{min-height:42px;padding:6px 13px;border:1px solid #cddbd2;border-radius:10px;background:var(--paper);color:var(--green);font-weight:650;font-size:.875rem;white-space:nowrap}
-  .reset:hover{background:#eaf3ed}
-  main{padding-block:26px 42px}
-  .hero{margin:0 0 20px;padding:26px 30px 24px;border-radius:24px;background:radial-gradient(ellipse at 100% 0%,#247259 0%,transparent 65%),var(--forest);color:#fff;box-shadow:0 12px 26px #1f504723}
-  .hero h2{font-size:.9rem;color:#d8ebe2;font-weight:600}
-  .score{font-variant-numeric:tabular-nums;font-size:clamp(2.6rem,7vw,4.3rem);font-weight:720;letter-spacing:-.065em;line-height:1.08;margin:5px 0 18px;color:var(--mint);overflow-wrap:anywhere}
-  .score.loss{color:#ffd0be}
-  .hero-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #d6f2df38;padding-top:15px;gap:12px 18px}
-  .hero-details div{min-width:0}
-  .hero-details span{display:block;color:#d8ebe2;font-size:.875rem}
-  .hero-details output{display:block;margin-top:3px;font-variant-numeric:tabular-nums;font-size:1.3rem;font-weight:650;overflow-wrap:anywhere}
-  .work{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
-  .stack{display:grid;gap:12px;min-width:0}
-  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);min-width:0}
-  .card h2{font-size:1.06rem;letter-spacing:-.02em}
-  .card-body{padding:19px 20px 21px}
-  .card-body h2{margin-bottom:13px}
-  .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
-  label{display:flex;flex-direction:column;gap:5px;font-size:.885rem;font-weight:620;min-width:0}
-  label small{color:var(--muted);font-size:.8125rem;font-weight:400;line-height:1.4}
-  .control{position:relative;display:block;min-width:0}
-  input,select{width:100%;min-height:47px;padding:8px 11px;border:1px solid #c9d8cf;border-radius:10px;background:#f7faf8;color:var(--ink);font-size:1rem;font-weight:620;font-variant-numeric:tabular-nums}
-  input:hover,select:hover{border-color:#9bbbaa}
-  input[type=number]{appearance:textfield;-moz-appearance:textfield}
-  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  input[aria-invalid=true]{border-color:var(--danger);background:#fff7f4}
-  label:has(.suffix) input{padding-right:29px}
-  .suffix{position:absolute;right:11px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;font-size:.85rem}
-  select{appearance:none;padding-right:27px}
-  .select::after{content:"";position:absolute;right:12px;top:46%;width:7px;height:7px;border:solid var(--green);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);pointer-events:none}
-  .error{padding:12px 15px;border:1px solid #efc5bb;border-radius:12px;background:#fff5f2;color:var(--danger);font-size:.9rem}
-  summary{display:flex;align-items:center;justify-content:space-between;min-height:55px;padding:12px 19px;gap:12px;list-style:none;font-weight:690;border-radius:var(--r)}
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"";width:8px;height:8px;margin-right:2px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s;flex:none}
-  details[open]>summary::after{transform:rotate(225deg)}
-  details .card-body{padding-top:3px}
-  .section-note,.note{color:var(--muted);font-size:.875rem;line-height:1.55}
-  .section-note{margin-bottom:13px}
-  .note{margin-top:12px}
-  .ledger{margin:0}
-  .ledger div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid #e8eeea;font-size:.875rem}
-  .ledger div:last-child{border:0;padding-bottom:0}
-  .ledger dt{color:var(--muted)}
-  .ledger dd{margin:0;text-align:right;font-weight:640;font-variant-numeric:tabular-nums;max-width:15ch;overflow-wrap:anywhere}
-  .ledger .total dt,.ledger .total dd{color:var(--ink);font-weight:720}
-  .storage-message{margin-top:14px;min-height:1.4em;color:var(--muted);font-size:.8125rem;text-align:center}
-  .quick-result{display:none}
-  [hidden]{display:none!important}
-  @media(max-width:730px){
-    .shell{width:calc(100% - 28px)}
-    .header-inner{min-height:65px}
-    h1{font-size:1.1rem}
-    .logo{width:35px;height:35px;border-radius:9px}
-    .logo svg{width:21px;height:21px}
-    .identity{gap:8px}
-    main{padding:15px 0 94px}
-    .hero{border-radius:19px;padding:20px 17px 17px;margin-bottom:14px}
-    .hero-details{gap:9px}
-    .hero-details output{font-size:1.08rem}
-    .work{grid-template-columns:1fr;gap:12px}
-    .card-body{padding-inline:15px}
-    summary{padding-inline:15px}
-    .quick-result{position:fixed;z-index:2;inset:auto 0 0;display:flex;align-items:center;justify-content:space-between;gap:9px;background:var(--forest);color:#fff;padding:9px max(14px,env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));font-size:.875rem;box-shadow:0 -4px 18px #17393426}
-    .quick-result output{flex:none;font-size:1.125rem;font-weight:720;font-variant-numeric:tabular-nums;color:var(--mint)}
-    .quick-result.loss output{color:#ffd0be}
-  }
-  @media(max-width:365px){.shell{width:calc(100% - 20px)}.hero-details span{font-size:.8rem}.fields{gap:12px 8px}}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
-</style>
-</head>
-<body>
-<header>
-  <div class="shell header-inner">
-    <div class="identity">
-      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5h15m-14-4.2 4.2-4.4 3.4 2.2 5.4-6m-3.5 0h3.5v3.5"/></svg></span>
-      <h1>电商毛利计算器</h1>
-    </div>
-    <button class="reset" type="button" id="reset">恢复示例</button>
-  </div>
-</header>
-<main class="shell">
-  <section class="hero" aria-labelledby="hero-title" aria-live="polite">
-    <h2 id="hero-title">每单所得税后贡献利润</h2>
-    <div class="score" id="hero-score"><output data-result="afterPerOrder">—</output></div>
-    <div class="hero-details">
-      <div><span>税后利润率</span><output data-result="margin">—</output></div>
-      <div><span>整批税后利润</span><output data-result="afterTax">—</output></div>
-      <div><span>每单税前利润</span><output data-result="beforePerOrder">—</output></div>
-    </div>
-  </section>
-  <noscript><p class="error">请在支持 JavaScript 的浏览器中打开，启用后即可计算。</p></noscript>
-  <div class="work">
-    <form class="stack" id="calculator" novalidate>
-      <section class="card card-body" aria-labelledby="basic-title">
-        <h2 id="basic-title">订单与成本</h2>
-        <div class="fields" id="basic-fields"></div>
-      </section>
-      <details class="card">
-        <summary>物流、平台与推广</summary>
-        <div class="card-body"><div class="fields" id="operations-fields"></div></div>
-      </details>
-      <details class="card" id="tax-panel">
-        <summary>增值税、关税与企业所得税</summary>
-        <div class="card-body">
-          <p class="section-note">演示税率均为 0%，按实际税率和抵扣额填写。</p>
-          <div class="fields" id="tax-fields"></div>
-          <p class="note">企业所得税按本商品贡献利润估算，申报按企业纳税年度核算。</p>
-        </div>
-      </details>
-      <p class="error" id="error" role="alert" hidden></p>
-    </form>
-    <aside class="stack" aria-label="计算明细">
-      <section class="card card-body" aria-labelledby="totals-title">
-        <h2 id="totals-title">整批利润明细</h2>
-        <dl class="ledger" id="main-ledger"></dl>
-      </section>
-      <details class="card">
-        <summary>订单、广告与税费明细</summary>
-        <div class="card-body"><dl class="ledger" id="tax-ledger"></dl></div>
-      </details>
-      <p class="section-note">按已发货的付款订单计算，每单一件。退货全额退款，商品翻新后可再售，平台扣点全额退回。金额请使用同一币种。</p>
-    </aside>
-  </div>
-  <p class="storage-message" id="storage-message" role="status"></p>
-</main>
-<div class="quick-result" id="quick-result" hidden><span>每单税后贡献利润</span><output data-result="afterPerOrder">—</output></div>
+:root{--ink:#142629;--muted:#52686c;--line:#dbe5e4;--bg:#f0f5f4;--paper:#fff;--accent:#086353;--red:#a1253d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}header{background:#102a2a;color:white}main,.hero{max-width:1180px;margin:auto;padding:25px clamp(14px,4vw,42px)}.hero{padding-top:42px;padding-bottom:42px}h1,h2,h3,p{margin:0}.kicker{font-size:12px;letter-spacing:.18em;color:#9fe1cd;font-weight:750}h1{font-size:clamp(28px,5vw,49px);letter-spacing:-.045em;margin:7px 0}.hero p{color:#c5e3dc}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.toolbar button,.record button{border:1px solid var(--line);border-radius:9px;padding:8px 12px;background:white;color:var(--ink);font:inherit;cursor:pointer}.toolbar button.primary{background:var(--accent);border-color:var(--accent);color:white}button:hover{filter:brightness(.95)}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #08876e;outline-offset:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}.stack{display:grid;gap:12px}.card,details{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:15px}details summary{cursor:pointer;font-weight:750}details summary+*{margin-top:13px}.eyebrow{font-size:12px;color:var(--accent);font-weight:750;letter-spacing:.06em}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 13px}.field{min-width:0;display:block;font-size:13px}.field small{display:block;color:var(--muted);font-size:11px;margin:3px 0 0;line-height:1.35}.field span{display:block;margin:0 0 3px}input,select{font:inherit;color:#121819;background:#f8fbfa;border:1px solid #bacdcc;border-radius:7px;padding:7px 8px;width:100%;min-height:38px}input:invalid{border-color:var(--red)}.hint,.note,.record small{color:var(--muted);font-size:12px}.hint{margin-top:8px}.note{margin:14px 0}.notice{padding:8px 10px;border-radius:8px;background:#fff2f1;color:#8c2535}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.metric{min-width:0;border-radius:9px;background:#f4f8f7;border:1px solid #e5edeb;padding:9px}.metric:first-child{background:#e2f3ed}.metric span{display:block;font-size:12px;color:var(--muted)}output{font-weight:750;color:var(--red);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.metric output{font-size:clamp(16px,2.6vw,25px)}.metric small{display:block;color:var(--muted)}.row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid #edf1f0}.row:last-child{border-bottom:0}.row output{text-align:right}.table-scroll{overflow-x:auto}table{border-collapse:collapse;min-width:100%;font-size:13px}th,td{text-align:right;border-bottom:1px solid var(--line);padding:7px;white-space:nowrap}th:first-child,td:first-child{text-align:left}.record{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.record strong{margin-right:auto;overflow-wrap:anywhere}.wide{margin-top:16px}.footer{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}.checks{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}[hidden]{display:none!important}
+@media(max-width:790px){.grid{grid-template-columns:1fr}.grid>aside{grid-row:1}.mobileHint{display:block}}@media(max-width:375px){.fields{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="hero"><div class="kicker">PIXPI / UNIT ECONOMICS</div><h1>电商利润计算器</h1><p>先算清每单赚多少，再决定售价、投放和履约方式。</p></div></header>
+<main>
+<div class="toolbar"><button type="button" class="primary" id="save">保存方案</button><button type="button" id="export">导出 CSV</button><button type="button" id="example">载入演示</button><button type="button" id="clear">清空当前输入</button><a href="#inputs">填写参数 ↓</a></div>
+<p id="status" role="status" class="note">黑字可填，红字为公式结果。金额统一使用所选币种，切换币种不会自动换算。</p>
+<div class="grid">
+<form id="inputs" class="stack" novalidate></form>
+<aside class="stack">
+<section class="card"><div class="eyebrow">01 / RESULTS</div><h2>每单利润总览</h2><p class="hint" id="basis"></p><div id="warnings" class="notice" role="status" hidden></div><div id="metrics" class="metrics"></div></section>
+<details open><summary>从收入到税后利润</summary><div id="bridge"></div></details>
+<details><summary>税费、进项抵扣与现金口径</summary><div id="taxes"></div><p class="hint">VAT/GST 现金估算只合并勾选为同一申报口径的可抵扣税额，不跨国互抵。销项税已从销售收入中剥离，不再扣一次。可抵扣进口 VAT 不算利润成本，但清关时可能先垫付；留抵不是退款。</p></details>
+</aside>
+</div>
+<section class="card wide" id="saved"><div class="eyebrow">02 / SCENARIOS</div><h2>方案对比与历史</h2><p class="hint">为同一 SKU 分别保存直发、海外仓、本地采购方案。混合履约可分渠道建方案；不同币种金额不要直接比较。</p><div id="records" class="table-scroll"></div></section>
+<details class="wide"><summary>计算口径与使用说明</summary>
+<p>本工具以中国公司经营场景为输入背景，适用于不同市场的经营估算，不内置任何法定税率。税务项默认 0，代表尚未录入。抵扣、出口退税和税基按实际业务填写，不能对同笔税额重复抵扣或退税。企业所得税用单件正应税利润估算，不代表申报。</p>
+<p class="note">商品毛利 = 不含 VAT 的净销售收入 − 商品、包装与头程等成本 − 关税及不可抵扣进口税。贡献利润再扣平台、尾程、获客和售后等变动费用。所得税前利润另计经营税费及出口退税，税后利润再扣企业所得税。全部利润率的分母均为不含 VAT 的净销售收入。</p>
+<p class="note">退货模型按原始订单均摊：全额退款，广告、固定平台费、发货物流不退；可回收比例仅冲减采购成本。使用已经扣除退货影响的数据时，选择净订单口径，不再套用退货模型。比例平台费以选定计费基数为准；有部分退费时用实际结算数据反算有效费率。</p>
+<p class="note">目标售价保持券面额、费率和成本不变，按所选利润口径反推。结果是模型估算。购买成本和头程若已含目的国税费，请关闭额外进口税模块以免重复计费。固定成本、仓租、管理费可按订单量分摊填入其他成本。</p>
+</details><p class="footer hint">单文件 · 无服务器 · 无外部依赖 · 输入及方案保存在当前浏览器（若允许）；清理浏览器数据、切换浏览器或从本地迁移到 GitHub Pages 不会自动同步。需要留档请导出 CSV。</p>
+</main><noscript>请使用启用了 JavaScript 的浏览器打开。</noscript>
 <script>
-'use strict';
-
-// Synthetic demo inputs for the public calculator.
-const example = Object.freeze({
-  orders:50, price:129, priceBasis:'gross', returns:8, purchase:58, inbound:4,
-  outbound:8, insurance:1.2, commission:6, commissionBasis:'gross', refurbishment:15,
-  cpc:1.5, conversion:5, paidShare:40, vat:0, domesticCredit:0, customsValue:0,
-  duty:0, excise:0, importVat:0, importCredit:0, importBasis:'kept', surcharge:0,
-  otherTax:0, incomeTax:0, incomeAdjustment:0
-});
-
-function calculate(i){
-  const rate = (key) => i[key] / 100;
-  const returned = i.orders * rate('returns');
-  const kept = i.orders - returned;
-  const booked = i.orders * i.price;
-  const refunded = returned * i.price;
-  const grossSales = (booked - refunded) * (i.priceBasis === 'gross' ? 1 : 1 + rate('vat'));
-  const salesVat = grossSales * rate('vat') / (1 + rate('vat'));
-  const netSales = grossSales - salesVat;
-  const products = kept * (i.purchase + i.inbound);
-  const shipping = i.orders * (i.outbound + i.insurance);
-  const commission = (i.commissionBasis === 'gross' ? grossSales : netSales) * rate('commission');
-  const refurbishment = returned * i.purchase * rate('refurbishment');
-  const paid = i.paidShare > 0 ? i.cpc / rate('conversion') : null;
-  const retainedPaid = paid !== null && i.returns < 100 ? paid / (1 - rate('returns')) : null;
-  const ads = i.orders * rate('paidShare') * (paid ?? 0);
-  const importUnits = i.importBasis === 'kept' ? kept : i.orders;
-  const customsBase = importUnits * i.customsValue;
-  const duty = customsBase * rate('duty');
-  const excise = importUnits * i.excise;
-  const importVat = (customsBase + duty + excise) * rate('importVat');
-  const importCredit = importVat * rate('importCredit');
-  const importCost = importVat - importCredit;
-  const domesticCredit = i.orders * i.domesticCredit;
-  const vatBalance = salesVat - importCredit - domesticCredit;
-  const vatDue = Math.max(0, vatBalance);
-  const unusedCredit = Math.max(0, -vatBalance);
-  const surcharge = vatDue * rate('surcharge');
-  const otherTax = i.orders * i.otherTax;
-  const beforeTax = netSales - products - shipping - commission - refurbishment - ads
-    - duty - excise - importCost + domesticCredit - surcharge - otherTax;
-  const incomeBase = Math.max(0, beforeTax + i.orders * i.incomeAdjustment);
-  const incomeTax = incomeBase * rate('incomeTax');
-  const afterTax = beforeTax - incomeTax;
-  return {returned,kept,booked,refunded,grossSales,salesVat,netSales,products,shipping,commission,
-    refurbishment,ads,paid,retainedPaid,duty,excise,importVat,importCredit,importCost,domesticCredit,
-    vatDue,unusedCredit,surcharge,otherTax,beforeTax,incomeBase,incomeTax,afterTax,
-    beforePerOrder:beforeTax/i.orders,afterPerOrder:afterTax/i.orders,
-    margin:netSales>0 ? afterTax/netSales : null};
+const {calc,floorPrice}=(function calculator(){
+const pct=x=>x/100;
+function calc(a,price=a.price){
+ const sale=Math.max(0,price-a.discount), keep=a.netMode==='net'?1:1-pct(a.returns), returned=1-keep;
+ const sr=pct(a.vat), unit=a.vatMode==='inclusive'?sale/(1+sr):sale;
+ const revenue=unit*keep, vatOut=revenue*sr, paid=revenue+vatOut, refund=(unit*(1+sr))*returned;
+ const importOn=a.mode!=='local'&&a.importOn==='yes';
+ const duty=importOn?a.customs*pct(a.duty):0, impOther=importOn?a.impOther:0;
+ const impVat=importOn?(a.customs+duty+(a.impOtherBase==='yes'?impOther:0))*pct(a.impVat):0;
+ const impCredit=impVat*pct(a.impCredit), impCost=impVat-impCredit;
+ const buyVat=a.buyMode==='inclusive'?a.buy-a.buy/(1+pct(a.buyVat)):a.buy*pct(a.buyVat);
+ const buyCash=a.buyMode==='inclusive'?a.buy:a.buy+buyVat;
+ const eligibleBuyCredit=buyVat*pct(a.buyCredit);
+ const recovered=returned*pct(a.recover);
+ const buyCredit=eligibleBuyCredit*(1-recovered), buyCost=(buyCash-eligibleBuyCredit)*(1-recovered);
+ const goods=buyCost+a.packing+a.head+duty+impOther+impCost;
+ const feeBase=a.feeBase==='paid'?paid:a.feeBase==='list'?price:revenue;
+ const fee=feeBase*pct(a.fee)+a.fixedFee;
+ const ad=a.adMode==='cpc'?(a.adShare===0||a.cpc===0?0:a.conversion>0?a.cpc/pct(a.conversion)*pct(a.adShare):NaN):a.ad;
+ const ret=returned*a.retCost;
+ const otherTax=a.taxFixed+revenue*pct(a.taxRate);
+ const rebate=a.rebateBase*pct(a.rebate)*(1-recovered);
+ const gross=revenue-goods;
+ const contribution=gross-fee-a.tail-a.insurance-ad-ret-a.other;
+ const pre=contribution-otherTax+rebate;
+ const taxable=Math.max(0,pre+a.citAdjust);
+ const cit=taxable*pct(a.cit);
+ const net=pre-cit;
+ const margin=x=>revenue>0?x/revenue:NaN;
+ // Cash-tax illustration: purchase credits counted here only when explicitly eligible within the sales VAT ledger.
+ const localCredit=a.buyLocal==='yes'?buyCredit:0;
+ const vatCredit=localCredit+(a.impLocal==='yes'?impCredit:0);
+ const vatDue=Math.max(0,vatOut-vatCredit);
+ return {sale,keep,revenue,vatOut,paid,refund,duty,impOther,impVat,impCredit,impCost,buyCredit,buyCost,goods,feeBase,fee,ad,ret,otherTax,rebate,gross,contribution,pre,taxable,cit,net,gm:margin(gross),cm:margin(contribution),nm:margin(net),vatDue,vatCredit,vatCarry:Math.max(0,vatCredit-vatOut)};
 }
-
-const fieldGroups = {
-  basic: [
-    ['price','单件售价','positive'], ['purchase','采购成本／件','money'],
-    ['orders','下单量','count'], ['returns','退货率','rate'],
-    ['priceBasis','售价口径',{gross:'含税',net:'不含税'}]
-  ],
-  operations: [
-    ['inbound','头程／件','money'], ['outbound','尾程／单','money'],
-    ['insurance','运费险／单','money'], ['commission','平台扣点','rate'],
-    ['commissionBasis','平台扣点基数',{gross:'含税成交额',net:'不含税成交额'}],
-    ['refurbishment','翻新成本占采购成本','ratio'],
-    ['cpc','单次点击成本','money'], ['conversion','点击到付款转化率','rate'],
-    ['paidShare','推广订单占比','rate','占全部付款订单的比例']
-  ],
-  tax: [
-    ['vat','销售增值税率／征收率','rate'], ['domesticCredit','可抵扣进项税／单','money','填已含在经营成本中的抵扣额，进口另列'],
-    ['customsValue','进口计税价格／件','money'], ['duty','从价关税率','ratio','采购与物流中已含的同一税额需剔除'],
-    ['excise','进口消费税额／件','money'], ['importVat','进口增值税率','rate'],
-    ['importCredit','进口增值税可抵扣比例','rate'], ['importBasis','进口税费分摊依据',{kept:'按留存订单',shipped:'按发货订单'}],
-    ['surcharge','增值税附加率','rate'], ['otherTax','其他税费／单','money'],
-    ['incomeTax','企业所得税测算率','rate'], ['incomeAdjustment','所得税纳税调整额／单','signed','调增填正数，调减填负数']
-  ]
+function floorPrice(a,target=0,metric='net'){
+ if(!Number.isFinite(calc(a).net)||a.returns===100&&a.netMode!=='net')return null;
+ // Above the discount, underlying profits and revenue are affine except at the CIT threshold.
+ const d=a.discount, first=calc(a,d), step=Math.max(1,d/100), second=calc(a,d+step);
+ const slope=(second.pre-first.pre)/step;
+ const gate=slope===0?NaN:d+(-a.citAdjust-first.pre)/slope;
+ const cuts=[d,...(Number.isFinite(gate)&&gate>d?[gate]:[]),Infinity];
+ const f=x=>{const z=calc(a,x);return z[metric]-target*z.revenue};
+ for(let i=0;i<cuts.length-1;i++){
+  const lo=cuts[i],hi=cuts[i+1],p=Math.max(lo,d+0.000001),lp=f(p);
+  if(p>hi)continue;
+  if(lp>=-1e-9)return lo;
+  const q=Number.isFinite(hi)?hi:p+step;
+  if(q>p){const qp=f(q),s=(qp-lp)/(q-p);if(s>1e-12){const root=p-lp/s;if(root<=hi+1e-8&&Number.isFinite(root)&&root<=1e12)return root}}
+ }
+ return null;
+}
+return {calc,floorPrice};
+})();
+(function ui(){
+const R=(key,label,value=0,note='',max=1e12)=>({key,label,value,note,max,type:'number'});
+const P=(key,label,value=0,note='')=>R(key,label,value,note,100);
+const T=(key,label,value='',note='')=>({key,label,value,note,type:'text'});
+const S=(key,label,value,opts,note='')=>({key,label,value,note,opts});
+const modes={direct:'中国直发',warehouse:'海外仓备货',local:'目的国本地采购',mixed:'混合 / 自定义'};
+const yes={yes:'是',no:'否'};
+const sections=[
+ ['市场、售价与口径',[
+  T('name','产品 / 方案名'),T('market','市场 / 平台','','如 印尼 · Shopee'),
+  S('mode','履约模式','direct',modes),S('currency','计价币种','CNY',Object.fromEntries('CNY IDR USD EUR GBP JPY KRW SGD MYR THB PHP VND MXN BRL RUB AUD CAD AED'.split(' ').map(x=>[x,x]))),
+  R('price','标价'),R('discount','卖家承担优惠','','与标价使用同一税口径，不含平台补贴'),
+  S('vatMode','标价税口径','inclusive',{inclusive:'含 VAT / GST',exclusive:'不含 VAT / GST'}),
+  S('netMode','退货计算口径','gross',{gross:'按发出订单模拟退货',net:'净订单 / 不再模拟退货'})
+ ]],
+ ['采购、物流与平台费用',[
+  R('buy','单件采购成本'),S('buyMode','采购报价税口径','inclusive',{inclusive:'含税 / 实际付出',exclusive:'不含税 / 税另加'}),
+  R('packing','包装 / 耗材'),R('head','单件头程 / 入库物流'),
+  R('tail','单件尾程 / 履约费'),R('insurance','运费险 / 保险'),
+  P('fee','平台比例费用（%）'),S('feeBase','平台比例计费基数','revenue',{revenue:'不含税净商品收入',paid:'含税净实付商品额',list:'标价（不随退款变动）'}),
+  R('fixedFee','每单平台固定费'),R('other','其他成本 / 每单分摊')
+ ]],
+ ['广告与退货',[
+  S('adMode','推广成本计算','fixed',{fixed:'手填每单广告成本',cpc:'CPC ÷ 转化率 × 付费订单占比'}),
+  R('ad','每单广告成本'),R('cpc','单次点击成本 CPC'),
+  P('conversion','广告点击转化率（%）'),P('adShare','付费订单占比（%）'),
+  P('returns','退货 / 全额退款率（%）'),P('recover','退货采购成本可回收比例（%）'),
+  R('retCost','每笔退货额外成本',0,'填退回运费、翻新、处理费等，非每单均摊值')
+ ]],
+ ['销售 VAT 与采购抵扣',[
+  P('vat','销售 VAT / GST（%）'),P('buyVat','采购发票 VAT（%）'),
+  P('buyCredit','采购 VAT 可抵扣比例（%）',0,'只填实际可确认抵扣的部分'),
+  S('buyLocal','采购抵扣与销项属同税务口径','no',yes,'仅影响同一申报表的现金税额估算')
+ ]],
+ ['进口关税与清关税费',[
+  S('importOn','另计本单进口税费','no',yes,'已包含在采购价或头程时不要重复开；本地采购强制关闭'),
+  R('customs','每件海关计税价格'),P('duty','进口关税（%）'),
+  P('impVat','进口 VAT（%）'),R('impOther','其他不可抵扣进口税 / 件'),
+  S('impOtherBase','其他进口税计入进口 VAT 税基','no',yes),
+  P('impCredit','进口 VAT 可抵扣比例（%）'),
+  S('impLocal','进口抵扣与销项属同税务口径','no',yes)
+ ]],
+ ['出口退税、所得税与目标利润',[
+  R('rebateBase','单件出口退税计税基础',0,'没有独立、可确认的退税则留 0'),
+  P('rebate','预计实际退税率（%）'),R('taxFixed','其他经营税费 / 单'),
+  P('taxRate','其他经营税占净收入（%）'),P('cit','企业所得税（%）'),
+  {...R('citAdjust','应税利润调整额 / 单',0,'正值调增，负值调减'),min:-1e12},
+  {...P('target','目标利润率（%）',20),max:99.99},
+  S('targetMetric','目标利润口径','net',{net:'税后利润率',contribution:'贡献利润率',gross:'商品毛利率'})
+ ]]
+];
+const fields=sections.flatMap(g=>g[1]), defaults=Object.fromEntries(fields.map(f=>[f.key,f.value===''&&f.type==='number'?0:f.value]));
+const demo={...defaults,name:'演示：便携小风扇',market:'演示数据（非实际税率）',price:59.9,discount:5,buy:24,packing:1,head:2,fee:10,tail:5,ad:6};
+const $=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=x=>Number.isFinite(x)?fmt.format(x):'—';
+const rate=x=>Number.isFinite(x)?(x*100).toFixed(2)+'%':'—';
+const stateKey='pixpi-profit-v31',form=$('inputs');
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+let stored={}, storage=true;
+try{stored=JSON.parse(localStorage.getItem(stateKey)||'{}')||{}}catch{storage=false}
+function normal(raw){const obj={...defaults}; if(!raw||typeof raw!=='object')return obj;for(const f of fields){const v=raw[f.key];if(f.opts){if(Object.hasOwn(f.opts,v))obj[f.key]=v}else if(f.type==='number'){if(typeof v==='number'&&Number.isFinite(v)&&v>=(f.min??0)&&v<=f.max)obj[f.key]=v}else if(typeof v==='string')obj[f.key]=v.slice(0,100)}return obj}
+let records=Array.isArray(stored.records)?stored.records.slice(0,50).filter(r=>r&&typeof r.title==='string').map(r=>({title:r.title.slice(0,100),when:String(r.when||'').slice(0,40),data:normal(r.data)})):[];
+let current=normal(stored.current||demo);
+function persist(){try{localStorage.setItem(stateKey,JSON.stringify({current,records}));storage=true}catch{storage=false}}
+function message(t){$('status').textContent=t}
+function init(){
+ sections.forEach(([title,arr],i)=>{
+ const wrap=el('details');wrap.open=i<2;wrap.append(el('summary',title));
+ const grid=el('div',null,'fields');
+ for(const f of arr){
+ const l=el('label',null,'field');l.htmlFor='f-'+f.key;l.append(el('span',f.label));
+ const n=el(f.opts?'select':'input');n.id='f-'+f.key;n.name=f.key;
+ if(f.opts){for(const [k,v] of Object.entries(f.opts)){const opt=el('option',v);opt.value=k;n.append(opt)}}
+ else{n.type=f.type;if(f.type==='number'){n.min=f.min??0;n.max=f.max;n.step='any';n.inputMode='decimal'}else n.maxLength=100}
+ l.append(n);if(f.note)l.append(el('small',f.note));grid.append(l);
+ }
+ wrap.append(grid);form.append(wrap)
+ });
+}
+function fill(a){current=normal(a);for(const f of fields)$('f-'+f.key).value=current[f.key];render();persist()}
+function read(){
+ const a={};let valid=true;
+ for(const f of fields){const c=$('f-'+f.key);
+ if(c.disabled){a[f.key]=current[f.key];continue}
+ if(!c.validity.valid)valid=false;
+ a[f.key]=f.type==='number'?Number(c.value):c.value;
+ }
+ return valid?a:null;
+}
+function lines(id,rows,m){const dest=$(id);dest.replaceChildren();for(const [label,v] of rows){const d=el('div',null,'row');d.append(el('span',label),el('output',money(v)+(Number.isFinite(v)?' '+m:'')));dest.append(d)}}
+function metrics(rows){const dest=$('metrics');dest.replaceChildren();for(const [k,v,h] of rows){const d=el('div',null,'metric');d.append(el('span',k),el('output',v));if(h)d.append(el('small',h));dest.append(d)}}
+function roundUp(n,c){
+ if(!Number.isFinite(n))return null;
+ const step=['IDR','JPY','KRW','VND'].includes(c)?1:.01;
+ return Math.ceil(n/step-1e-9)*step;
+}
+function quote(a,target=0,metric='net'){
+ const root=floorPrice(a,target,metric);
+ if(root===null)return null;
+ const step=['IDR','JPY','KRW','VND'].includes(a.currency)?1:.01;
+ let p=roundUp(root,a.currency),q=calc(a,p);
+ if(q.revenue<=0){p=roundUp(a.discount+step*.000001,a.currency);q=calc(a,p)}
+ return q.revenue>0&&q[metric]-target*q.revenue>=-1e-8?p:null;
+}
+function render(invalid=false){
+ const a=current,c=a.currency;
+ const adCpc=a.adMode==='cpc',retOn=a.netMode!=='net',impOn=a.mode!=='local'&&a.importOn==='yes';
+ for(const [k,on] of Object.entries({ad:!adCpc,cpc:adCpc,conversion:adCpc,adShare:adCpc,returns:retOn,recover:retOn,retCost:retOn,importOn:a.mode!=='local',customs:impOn,duty:impOn,impVat:impOn,impOther:impOn,impOtherBase:impOn,impCredit:impOn,impLocal:impOn}))$('f-'+k).disabled=!on;
+ const q=calc(a),warn=[];
+ if(invalid)warn.push('有输入超出范围。修正红框后重新计算。');
+ if(!Number.isFinite(q.ad))warn.push('使用 CPC 模式时，付费订单占比和点击成本大于 0，则广告转化率必须大于 0。');
+ if(a.discount>a.price)warn.push('卖家优惠超过标价，商品成交额按 0 计算。');
+ if(q.revenue<=0)warn.push('净销售收入为 0，不显示利润率。');
+ if(q.rebate>0&&q.buyCredit>0)warn.push('已同时录入采购进项抵扣和出口退税，请确认不是同一笔税额。');
+ $('warnings').hidden=!warn.length;$('warnings').textContent=warn.join(' ');
+ $('basis').textContent=c+' · '+modes[a.mode]+' · '+(retOn?'每笔原始订单（退货按概率摊销）':'每笔净订单');
+ const ok=!invalid&&Number.isFinite(q.ad);
+ const M=x=>ok&&Number.isFinite(x)?money(x)+' '+c:'—', ratio=x=>ok?rate(x):'—';
+ const b=ok?quote(a):null,t=ok?quote(a,a.target/100,a.targetMetric):null;
+ metrics([
+ ['税后利润',M(q.net),ratio(q.nm)],['所得税前利润',M(q.pre)],
+ ['商品毛利',M(q.gross),ratio(q.gm)],['贡献利润',M(q.contribution),ratio(q.cm)],
+ ['税后盈亏平衡标价',b===null?'—':M(b),b===null&&ok?'当前条件下无可行解':'标价与输入同税口径'],
+ ['目标利润率标价',t===null?'—':M(t),a.target+'% '+fields.find(f=>f.key==='targetMetric').opts[a.targetMetric]+(t===null&&ok?' · 无可行解':'')]
+ ]);
+ lines('bridge',[
+ ['买家商品实付（含税、扣除退款）',q.paid],['预计退款额（含税）',q.refund],['净销售收入（不含 VAT）',q.revenue],
+ ['采购成本（扣抵扣及可回收商品）',-q.buyCost],['采购、包装、头程及进口税合计',-q.goods],['商品毛利',q.gross],['平台费用',-q.fee],
+ ['尾程、保险及其他分摊',-(a.tail+a.insurance+a.other)],['获客成本',-q.ad],['退货处理成本',-q.ret],
+ ['贡献利润',q.contribution],['其他经营税',-q.otherTax],['预计出口退税',q.rebate],['所得税前利润',q.pre],['企业所得税',-q.cit],['税后利润',q.net]
+ ].map(([k,v])=>[k,ok?v:NaN]),c);
+ lines('taxes',[
+ ['销售销项 VAT / GST',q.vatOut],['预计可抵扣采购 VAT',q.buyCredit],['进口关税',q.duty],['其他进口税',q.impOther],['进口 VAT（清关垫付）',q.impVat],
+ ['预计可抵扣进口 VAT',q.impCredit],['未抵扣进口 VAT（成本）',q.impCost],['同口径 VAT 抵扣额',q.vatCredit],['销售 VAT 预计净缴额',q.vatDue],['预计留抵',q.vatCarry],
+ ['应税利润估算',q.taxable],['企业所得税估算',q.cit],['预计出口退税',q.rebate]
+ ].map(([k,v])=>[k,ok?v:NaN]),c);
+}
+function showRecords(){
+ const d=$('records');d.replaceChildren();
+ if(!records.length){d.append(el('p','还没有保存方案。填好参数后，点击「保存方案」。','note'));return}
+ const table=el('table'),head=el('thead'),hr=el('tr');
+ for(const l of ['方案','市场 / 履约','标价','商品毛利率','贡献利润率','税后利润','税后利润率','操作']){const h=el('th',l);h.scope='col';hr.append(h)}
+ head.append(hr);table.append(head);
+ const body=el('tbody');
+ records.forEach((r,i)=>{const q=calc(r.data),c=r.data.currency,tr=el('tr');
+ for(const v of [r.title,(r.data.market||'—')+' / '+modes[r.data.mode],money(r.data.price)+' '+c,rate(q.gm),rate(q.cm),money(q.net)+' '+c,rate(q.nm)])tr.append(el('td',v));
+ const cell=el('td'),buttons=el('div',null,'record');
+ for(const [label,callback] of [['载入',()=>{fill(r.data);message('已载入：'+r.title)}],['删除',()=>{if(!confirm('删除「'+r.title+'」？'))return;records.splice(i,1);persist();showRecords();message('已从比较列表移除：'+r.title)}]]){
+ const b=el('button',label);b.type='button';b.addEventListener('click',callback);buttons.append(b)}
+ cell.append(buttons);tr.append(cell);body.append(tr)
+ });table.append(body);d.append(table);
+}
+function csvCell(x){let s=typeof x==='number'?(Number.isFinite(x)?String(+x.toFixed(8)):''):String(x??'');if(typeof x!=='number'&&/^[\s]*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]|^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+function exportCsv(){
+ const draft=read();if(!draft||!Number.isFinite(calc(draft).ad)){message('请先修正当前输入，再导出。');return}
+ const results=[['不含税净收入','revenue'],['商品毛利','gross'],['商品毛利率（%）','gm'],['贡献利润','contribution'],['贡献利润率（%）','cm'],['所得税前利润','pre'],['企业所得税','cit'],['税后利润','net'],['税后利润率（%）','nm'],['关税','duty'],['进口VAT','impVat'],['出口退税','rebate']];
+ const rows=[['记录','保存时间',...fields.map(f=>f.label),...results.map(r=>r[0]),'税后盈亏平衡标价','目标利润率标价']];
+ for(const r of [{title:'当前输入',when:'',data:draft},...records]){
+ const a=r.data,q=calc(a);
+ rows.push([r.title,r.when,...fields.map(f=>f.opts?f.opts[a[f.key]]:a[f.key]),...results.map(([label,k])=>q[k]*(label.includes('（%）')?100:1)),quote(a),quote(a,a.target/100,a.targetMetric)]);
+ }
+ const blob=new Blob(['\uFEFF',rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download='PIXPI-电商利润测算.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);message('已导出当前测算和保存的方案。');
+}
+init();fill(current);showRecords();
+if(!storage)message('浏览器不允许本地存储；请用 CSV 保留测算结果。');
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('input',()=>{const a=read();if(a){current=a;persist();render()}else render(true)});
+$('save').onclick=()=>{
+ const a=read();if(!a||!Number.isFinite(calc(a).ad)){message('请先修正当前输入，再保存方案。');return}
+ if(records.length>=50){message('最多保留 50 个方案。请导出备份并删除不需要的方案。');return}
+ const title=a.name.trim()||'方案 '+(records.length+1);
+ records.unshift({title,when:new Date().toISOString(),data:{...a}});persist();showRecords();
+ message(storage?'已保存：'+title:'已加入列表，但浏览器不允许持久保存，请导出 CSV。');
 };
-
-function issue(i){
-  for(const [key,label,type] of Object.values(fieldGroups).flat()){
-    const n = i[key];
-    if(typeof type === 'object'){
-      if(!Object.hasOwn(type,n)) return [key,`请选择${label}。`];
-      continue;
-    }
-    if(!Number.isFinite(n)) return [key,`请填写有效的${label}。`];
-    if(type === 'count' && (!Number.isSafeInteger(n) || n < 1)) return [key,'下单量须为正整数。'];
-    if(type === 'positive' && n <= 0) return [key,`${label}须大于 0。`];
-    if(type !== 'signed' && n < 0) return [key,`${label}须大于或等于 0。`];
-    if(type === 'rate' && n > 100) return [key,`${label}须介于 0% 和 100% 之间。`];
-  }
-  if(i.paidShare>0 && i.conversion===0) return ['conversion','有推广订单时，点击到付款转化率须大于 0。'];
-  if((i.duty>0 || i.importVat>0) && i.customsValue===0) return ['customsValue','有关税或进口增值税时，进口计税价格须大于 0。'];
-  return null;
-}
-
-const ledgers = {
-  'main-ledger':[
-    ['netSales','退款后不含税销售额'], ['products','采购与头程'], ['shipping','尾程与运费险'],
-    ['commission','平台扣点'], ['refurbishment','退货翻新'], ['ads','推广费'],
-    ['beforeTax','所得税前贡献利润',true], ['incomeTax','企业所得税估算'],
-    ['afterTax','所得税后贡献利润',true]
-  ],
-  'tax-ledger':[
-    ['kept','留存订单量'], ['returned','退货订单量'], ['booked','退款前成交额'], ['refunded','退款额'],
-    ['grossSales','退款后含税成交额'], ['paid','每笔推广付款订单获客成本'],
-    ['retainedPaid','每笔未退货推广订单获客成本'], ['salesVat','销售增值税'], ['duty','关税'],
-    ['excise','进口消费税'], ['importVat','进口增值税'], ['importCredit','可抵扣进口增值税'],
-    ['importCost','不可抵扣进口增值税'], ['domesticCredit','费用内含可抵扣进项税'],
-    ['vatDue','销售环节增值税估算'], ['unusedCredit','超出销项的可抵扣额'], ['surcharge','增值税附加'],
-    ['otherTax','其他税费'], ['incomeBase','所得税计税基数（估算）']
-  ]
-};
-
-function makeField([key,label,type,hint]){
-  const wrapper = document.createElement('label');
-  wrapper.htmlFor = key;
-  wrapper.append(label);
-  const control = document.createElement('span');
-  control.className = 'control';
-  const select = typeof type === 'object';
-  const field = document.createElement(select?'select':'input');
-  field.id = field.name = key;
-  if(select){
-    control.classList.add('select');
-    for(const [value,title] of Object.entries(type)) field.add(new Option(title,value));
-  }else{
-    field.type = 'number';
-    field.inputMode = type==='count'?'numeric':'decimal';
-    field.step = type==='count'?'1':'any';
-    if(type!=='signed') field.min = type==='count'?'1':'0';
-    if(type==='rate') field.max = '100';
-  }
-  control.append(field);
-  if(type==='rate' || type==='ratio'){
-    const suffix = document.createElement('span');
-    suffix.className = 'suffix';
-    suffix.setAttribute('aria-hidden','true');
-    suffix.textContent = '%';
-    field.setAttribute('aria-label',`${label}（百分比）`);
-    control.append(suffix);
-  }
-  wrapper.append(control);
-  if(hint){
-    const small = document.createElement('small');
-    small.id = `${key}-hint`;
-    small.textContent = hint;
-    field.setAttribute('aria-describedby',small.id);
-    wrapper.append(small);
-  }
-  return wrapper;
-}
-
-function mount(){
-  const form = document.querySelector('#calculator');
-  const error = document.querySelector('#error');
-  const message = document.querySelector('#storage-message');
-  const score = document.querySelector('#hero-score');
-  const quickResult = document.querySelector('#quick-result');
-  const storageKey = 'ecommerce-profit-calculator.v1';
-  const number = new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
-  const count = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:2});
-  const percent = new Intl.NumberFormat('zh-CN',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2});
-  let saved = null;
-  let storageAvailable = true;
-  try{saved = JSON.parse(localStorage.getItem(storageKey));}catch{storageAvailable=false;}
-  for(const [group,fields] of Object.entries(fieldGroups)){
-    document.getElementById(`${group}-fields`).append(...fields.map(makeField));
-  }
-  for(const [id,rows] of Object.entries(ledgers)){
-    const ledger = document.getElementById(id);
-    for(const [key,label,total] of rows){
-      const row = document.createElement('div');
-      const term = document.createElement('dt');
-      const value = document.createElement('dd');
-      term.textContent = label;
-      value.dataset.result = key;
-      value.textContent = '—';
-      if(total) row.className = 'total';
-      row.append(term,value);
-      ledger.append(row);
-    }
-  }
-  const fields = [...form.elements];
-  const results = document.querySelectorAll('[data-result]');
-  const setFields = (values) => {
-    for(const field of fields){
-      const local = values?.[field.name];
-      field.value = typeof local === 'string' || typeof local === 'number' ? local : example[field.name];
-    }
-  };
-  const pretty = (key,value) => {
-    if(value === null || !Number.isFinite(value)) return '—';
-    if(key==='margin') return percent.format(value);
-    if(key==='kept' || key==='returned') return count.format(value);
-    return number.format(Math.abs(value)<.005?0:value);
-  };
-  function update(persist){
-    const raw = Object.fromEntries(fields.map((field)=>[field.name,field.value]));
-    const inputs = Object.fromEntries(fields.map((field)=>[field.name,field.tagName==='SELECT'?field.value:field.valueAsNumber]));
-    let invalid = issue(inputs);
-    let result = invalid ? null : calculate(inputs);
-    if(result && Object.values(result).some((n)=>n!==null && !Number.isFinite(n))){
-      invalid = ['', '金额或数量超过可计算范围，请检查输入。'];
-      result = null;
-    }
-    for(const field of fields){
-      if(field.name===invalid?.[0]) field.setAttribute('aria-invalid','true');
-      else field.removeAttribute('aria-invalid');
-    }
-    for(const node of results) node.textContent = pretty(node.dataset.result,result?.[node.dataset.result]??null);
-    const loss = !!result && result.afterPerOrder<=-.005;
-    score.classList.toggle('loss',loss);
-    quickResult.classList.toggle('loss',loss);
-    if(!invalid) error.hidden = true;
-    else{
-      const invalidField = form.elements.namedItem(invalid[0]);
-      const card = invalidField?.closest('.card');
-      (card || form.lastElementChild).after(error);
-      error.textContent = invalid[1];
-      error.hidden = false;
-    }
-    if(persist && storageAvailable){
-      try{localStorage.setItem(storageKey,JSON.stringify(raw));}catch{storageAvailable=false;}
-    }
-    message.textContent = storageAvailable ? '输入保存在当前浏览器' : '当前浏览器无法保存输入';
-  }
-  form.addEventListener('input',()=>update(true));
-  form.addEventListener('submit',(event)=>event.preventDefault());
-  document.getElementById('reset').addEventListener('click',()=>{
-    setFields(example);
-    update(true);
-    window.scrollTo(0,0);
-  });
-  setFields(saved);
-  update(false);
-  if('IntersectionObserver' in window){
-    const observer = new IntersectionObserver(([entry])=>{
-      quickResult.hidden = entry.isIntersecting;
-    });
-    observer.observe(score);
-  }
-}
-
-if(typeof document!=='undefined') mount();
-</script>
-</body>
-</html>
+$('export').onclick=exportCsv;
+function replace(a,t){if(!confirm('替换当前输入？已保存的方案不受影响。'))return;fill(a);message(t)}
+$('example').onclick=()=>replace(demo,'已载入演示数据（非实际税率）。');
+$('clear').onclick=()=>replace(defaults,'已清空当前输入。税率仍需按实际填写。');
+})();
+</script></body></html>
